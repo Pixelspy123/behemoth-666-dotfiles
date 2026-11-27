@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+import json
+import re
+from pathlib import Path
+
+scheme_file = Path.home() / ".local/state/caelestia/scheme.json"
+import os
+vault = Path(os.environ.get("OBSIDIAN_VAULT", "/games/obsidian vault"))
+snippet_dir = vault / ".obsidian/snippets"
+output = snippet_dir / "caelestia.css"
+
+with scheme_file.open() as f:
+    scheme = json.load(f)
+
+p = scheme["colours"]
+
+def color(name, fallback):
+    value = p.get(name, fallback)
+    if not re.fullmatch(r"[0-9a-fA-F]{6}", value):
+        value = fallback
+    return f"#{value}"
+
+variables = {
+    "--background-primary": ("surface", "0a0f10"),
+    "--background-primary-alt": ("surfaceContainer", "131b1c"),
+    "--background-secondary": ("background", "0a0f10"),
+    "--background-secondary-alt": ("surfaceContainerLow", "0e1415"),
+    "--text-normal": ("onSurface", "dde7e9"),
+    "--text-muted": ("onSurfaceVariant", "a2adae"),
+    "--text-faint": ("outline", "6d7779"),
+    "--text-accent": ("primary", "9ccfd6"),
+    "--text-accent-hover": ("secondary", "b1cbcf"),
+    "--interactive-accent": ("primary", "9ccfd6"),
+    "--interactive-accent-hover": ("primaryDim", "8ec1c8"),
+    "--background-modifier-border": ("outlineVariant", "404a4b"),
+    "--background-modifier-hover": ("surfaceContainerHigh", "192122"),
+    "--background-modifier-active-hover": ("surfaceContainerHighest", "1e2729"),
+    "--tag-background": ("surfaceContainer", "131b1c"),
+    "--tag-color": ("primary", "9ccfd6"),
+    "--link-color": ("primary", "9ccfd6"),
+    "--link-color-hover": ("secondary", "b1cbcf"),
+    "--code-background": ("surfaceContainerLow", "0e1415"),
+    "--code-normal": ("tertiary", "d2e8ff"),
+    "--blockquote-border": ("primary", "9ccfd6"),
+    "--hr-color": ("outlineVariant", "404a4b"),
+    "--checkbox-color": ("primary", "9ccfd6"),
+    "--checklist-done-color": ("secondary", "b1cbcf"),
+    "--table-header-background": ("surfaceContainer", "131b1c"),
+    "--table-row-alt-background": ("surfaceContainerLow", "0e1415"),
+    "--nav-item-color": ("onSurfaceVariant", "a2adae"),
+    "--nav-item-color-hover": ("onSurface", "dde7e9"),
+    "--nav-item-color-active": ("primary", "9ccfd6"),
+    "--nav-item-background-hover": ("surfaceContainer", "131b1c"),
+    "--nav-item-background-active": ("surfaceContainerHigh", "192122"),
+    "--tab-text-color-active": ("primary", "9ccfd6"),
+    "--tab-background-active": ("surface", "0a0f10"),
+}
+
+snippet_dir.mkdir(parents=True, exist_ok=True)
+
+mode = scheme.get("mode", "dark")
+selector = ".theme-light" if mode == "light" else ".theme-dark"
+
+css = [
+    "/* Generated automatically from Caelestia scheme.json. */",
+    f"{selector} {{"
+]
+
+for variable, (key, fallback) in variables.items():
+    css.append(f"    {variable}: {color(key, fallback)};")
+
+css.append("}")
+
+output.write_text("\n".join(css) + "\n")
+print(f"Updated Obsidian palette: {output}")

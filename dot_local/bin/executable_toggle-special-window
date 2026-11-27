@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+workspace=$(hyprctl activewindow -j | jq -r '.workspace.name // empty')
+if [[ "$workspace" == special:* ]]; then
+    hyprctl dispatch movetoworkspace e+0
+else
+    hyprctl dispatch movetoworkspace special:special
+fi

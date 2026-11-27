@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caelestia palette for Obsidian
+
+[Path]
+PathChanged=%h/.local/state/caelestia
+Unit=caelestia-obsidian.service
+
+[Install]
+WantedBy=default.target

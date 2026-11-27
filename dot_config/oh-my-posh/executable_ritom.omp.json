@@ -1,0 +1,93 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "palette": {
+    "os": "blue",
+    "pink": "cyan",
+    "lavender": "blue",
+    "blue": "cyan",
+    "wight": "black",
+    "text": "black"
+  },
+  "blocks": [
+    {
+      "alignment": "left",
+      "segments": [
+        {
+          "background": "p:blue",
+          "foreground": "p:wight",
+          "powerline_symbol": "",
+          "leading_diamond": "",
+          "style": "diamond",
+          "template": "<b>✦ </b>",
+          "type": "os",
+          "options": {
+            "bold": true
+          }
+        },
+        {
+          "background": "p:blue",
+          "foreground": "p:text",
+          "powerline_symbol": "",
+          "style": "diamond",
+          "template": "<b>{{ .UserName }}@{{ .HostName }}</b>",
+          "type": "session",
+          "options": {
+            "bold": true
+          }
+        },
+        {
+          "background": "p:pink",
+          "foreground": "p:text",
+          "options": {
+            "folder_icon": "....",
+            "home_icon": "~",
+            "style": "agnoster_short"
+          },
+          "powerline_symbol": "",
+          "style": "powerline",
+          "template": " {{ .Path }}",
+          "type": "path"
+        },
+        {
+          "background": "p:lavender",
+          "foreground": "p:text",
+          "style": "powerline",
+          "options": {
+            "branch_icon": " ",
+            "cherry_pick_icon": " ",
+            "commit_icon": " ",
+            "merge_icon": " ",
+            "no_commits_icon": " ",
+            "rebase_icon": " ",
+            "revert_icon": " ",
+            "tag_icon": " "
+          },
+          "powerline_symbol": "",
+          "template": " {{ .HEAD }}",
+          "type": "git"
+        }
+      ],
+      "type": "prompt"
+    },
+    {
+      "type": "rprompt",
+      "segments": [
+        {
+          "type": "time",
+          "style": "diamond",
+          "foreground": "p:text",
+          "template": "<b> ✦ {{ .CurrentDate | date .Format }} ✦ </b>",
+          "options": {
+            "time_format": "3:04 PM",
+            "cache_duration": "none"
+          },
+          "background": "p:blue",
+          "leading_diamond": "",
+          "trailing_diamond": ""
+        }
+      ]
+    }
+  ],
+  "final_space": true,
+  "version": 4
+}

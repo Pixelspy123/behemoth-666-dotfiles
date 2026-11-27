@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SCHEME="$HOME/.config/hypr/scheme/current.lua"
+CONFIG="$HOME/.config/cava/config"
+KEYS=(green teal sky sapphire blue lavender mauve maroon)
+COLORS=()
+for key in "${KEYS[@]}"; do
+  color=$(sed -nE "s/^[[:space:]]*${key}[[:space:]]*=[[:space:]]*\"([[:xdigit:]]{6})\".*/\1/p" "$SCHEME" | head -n1)
+  [[ "$color" =~ ^[[:xdigit:]]{6}$ ]] || { echo "Could not read color: $key"; exit 1; }
+  COLORS+=("#${color,,}")
+done
+cp -n "$CONFIG" "$HOME/.config/cava/config.pre-caelestia"
+for i in "${!COLORS[@]}"; do
+  n=$((i + 1))
+  sed -i -E "/^[[:space:]]*gradient_color_${n}[[:space:]]*=/s/=.*/= '${COLORS[$i]}'/" "$CONFIG"
+done
+pkill -USR2 -x cava 2>/dev/null || true
+printf "Synced Cava colors from Caelestia:\n"
+printf "  %s\n" "${COLORS[@]}"

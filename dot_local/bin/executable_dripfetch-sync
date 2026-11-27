@@ -1,0 +1,109 @@
+
+#!/usr/bin/env python3
+
+import json
+import re
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+SCHEME = HOME / ".local/state/caelestia/scheme.json"
+CONFIG = HOME / ".config/dripfetch/config.yaml"
+
+
+def get_palette():
+    with SCHEME.open() as file:
+        scheme = json.load(file)
+
+    colours = scheme["colours"]
+    keys = ("background", "primary", "secondary", "tertiary", "onSurface")
+
+    palette = {}
+
+    for key in keys:
+        value = colours.get(key, "")
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-fA-F]{6}", value):
+            raise ValueError(f"Invalid or missing Caelestia colour: {key}")
+        palette[key] = "#" + value.lower()
+
+    return palette
+
+
+def replace_colour(config, indent, key, colour):
+    pattern = (
+        rf"(?m)^({re.escape(indent)}{re.escape(key)}:[ \t]*)"
+        rf"['\"]?#[0-9a-fA-F]{{6}}['\"]?([ \t]*)$"
+    )
+
+    updated, count = re.subn(
+        pattern,
+        lambda match: match.group(1) + "'" + colour + "'" + match.group(2),
+        config,
+    )
+
+    if count != 1:
+        raise ValueError(f"Expected one {key} setting, found {count}")
+
+    return updated
+
+
+def main():
+    if not SCHEME.is_file():
+        raise FileNotFoundError(f"Caelestia scheme not found: {SCHEME}")
+
+    if not CONFIG.is_file():
+        raise FileNotFoundError(f"Dripfetch config not found: {CONFIG}")
+
+    palette = get_palette()
+    config = CONFIG.read_text()
+
+    config = replace_colour(config, "", "background", palette["background"])
+    config = replace_colour(config, "  ", "border_color", palette["primary"])
+    config = replace_colour(config, "  ", "text_color", palette["onSurface"])
+    config = replace_colour(config, "  ", "accent_color", palette["tertiary"])
+
+    rain_match = re.search(
+        r"(?ms)(^  colors:[ \t]*\n)(.*?)(?=^  speeds:)",
+        config,
+    )
+
+    if not rain_match:
+        raise ValueError("Could not find the rain.colors section")
+
+    rain_block = rain_match.group(2)
+    rain_colours = iter((
+        palette["primary"],
+        palette["secondary"],
+        palette["tertiary"],
+    ))
+
+    rain_block, count = re.subn(
+        r"(?m)^([ \t]*-[ \t]*)['\"]?#[0-9a-fA-F]{6}['\"]?([ \t]*)$",
+        lambda match: match.group(1) + "'" + next(rain_colours) + "'" + match.group(2),
+        rain_block,
+    )
+
+    if count != 3:
+        raise ValueError(f"Expected 3 rain colours, found {count}")
+
+    config = (
+        config[:rain_match.start(2)]
+        + rain_block
+        + config[rain_match.end(2):]
+    )
+
+    CONFIG.write_text(config)
+
+    print("Dripfetch palette synchronized with Caelestia!")
+    print(f"Background : {palette['background']}")
+    print(f"Primary    : {palette['primary']}")
+    print(f"Secondary  : {palette['secondary']}")
+    print(f"Tertiary   : {palette['tertiary']}")
+    print(f"Text       : {palette['onSurface']}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as error:
+        sys.exit(f"Palette sync failed: {error}")

@@ -1,0 +1,10 @@
+
+[Unit]
+Description=Watch Caelestia palette for ModernZ color updates
+
+[Path]
+PathChanged=%h/.local/state/caelestia/scheme.json
+Unit=modernz-colors-sync.service
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,2 @@
+#!/usr/bin/env fish
+exec ~/.local/share/orrery/venv/bin/orrery

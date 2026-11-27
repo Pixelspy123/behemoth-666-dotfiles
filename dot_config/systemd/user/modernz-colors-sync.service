@@ -1,0 +1,7 @@
+
+[Unit]
+Description=Synchronize MPV ModernZ colors with Caelestia
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sync-modernz-colors

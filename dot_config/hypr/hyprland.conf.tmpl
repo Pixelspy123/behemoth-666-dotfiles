@@ -1,0 +1,13 @@
+source = {{ .chezmoi.homeDir }}/.config/hypr/hyprland/rules.conf
+
+# Caelestia Monitor Config
+source = {{ .chezmoi.homeDir }}/.config/hypr/hyprland/monitors.conf
+exec-once = /usr/lib/polkit-kde-authentication-agent-1
+
+source = ~/.config/hypr/keybinds.conf
+
+
+
+exec = touch /tmp/hypr-config-loaded-test
+
+bind = SUPER+ALT+G, exec, qs ipc call desktopWidgets toggle

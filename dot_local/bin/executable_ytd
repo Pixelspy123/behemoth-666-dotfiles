@@ -1,0 +1,2 @@
+#!/usr/bin/fish
+ytdlp-tui --output-dir /mnt/downloads $argv

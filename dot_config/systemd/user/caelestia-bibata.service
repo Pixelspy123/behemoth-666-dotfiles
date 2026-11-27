@@ -1,0 +1,6 @@
+[Unit]
+Description=Apply wallpaper-matched Material Bibata cursor
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/bin/caelestia-bibata.py

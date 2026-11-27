@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+palette="$HOME/.local/state/caelestia/scheme.json"
+config="$HOME/.config/mpv/script-opts/modernz.conf"
+
+get_color() {
+    jq -er --arg key "$1" '.colours[$key] // empty' "$palette"
+}
+
+set_color() {
+    local setting="$1"
+    local source="$2"
+    local value
+
+    value="$(get_color "$source")"
+
+    if grep -q "^${setting}=" "$config"; then
+        sed -i "s|^${setting}=.*|${setting}=#${value}|" "$config"
+    fi
+}
+
+set_color osc_color surface0
+set_color window_title_color onSurface
+set_color window_controls_color onSurfaceVariant
+set_color title_color onSurface
+set_color cache_info_color secondary
+set_color seekbar_cache_color secondary
+set_color seekbarfg_color klink
+set_color seekbarbg_color overlay0
+set_color seek_handle_color green
+set_color seek_handle_border_color klink
+set_color time_color subtext1
+set_color chapter_title_color onSurface
+set_color side_buttons_color subtext1
+set_color middle_buttons_color text
+set_color playpause_color green
+set_color held_element_color secondary
+set_color hover_effect_color green
+set_color thumbnail_box_color surface0
+set_color nibble_color klink
+set_color nibble_current_color text
+set_color ab_loop_color tertiary

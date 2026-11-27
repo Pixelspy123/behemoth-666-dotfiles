@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync Cava colors with Caelestia palette
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/cava-caelestia-sync

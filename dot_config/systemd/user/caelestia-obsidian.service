@@ -1,0 +1,8 @@
+[Unit]
+Description=Regenerate Obsidian Caelestia palette
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 1
+ExecStart=%h/.local/bin/caelestia-obsidian

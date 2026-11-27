@@ -1,0 +1,204 @@
+{
+    "appearance": {
+        "anim": {
+            "durations": {
+                "scale": 0.8
+            }
+        },
+        "font": {
+            "body": {
+                "family": "JetBrainsMono"
+            },
+            "clock": "JetBrainsMono",
+            "headline": {
+                "family": "JetBrainsMono"
+            },
+            "label": {
+                "family": "JetBrainsMono"
+            },
+            "mono": {
+                "family": "JetBrainsMono"
+            },
+            "scale": 0.8,
+            "title": {
+                "family": "JetBrainsMono"
+            },
+            "workspaces": "JetBrainsMono"
+        },
+        "rounding": {
+            "scale": 0.5
+        },
+        "spacing": {
+            "scale": 0.2
+        },
+        "transparency": {
+            "base": 0.35,
+            "enabled": true,
+            "layers": 0.5
+        }
+    },
+    "background": {
+        "desktopClock": {
+            "enabled": false,
+            "invertColors": false,
+            "position": "top-right",
+            "scale": 1
+        },
+        "visualiser": {
+            "autoHide": false,
+            "blur": false,
+            "enabled": true,
+            "rounding": 1,
+            "spacing": 1
+        },
+        "wallpaperEnabled": true
+    },
+    "bar": {
+        "activeWindow": {
+            "compact": true,
+            "showOnHover": true
+        },
+        "clock": {
+            "background": false,
+            "showDate": false,
+            "showIcon": false
+        },
+        "persistent": false,
+        "popouts": {
+            "statusIcons": true,
+            "tray": true
+        },
+        "scrollActions": {
+            "volume": true,
+            "workspaces": true
+        },
+        "showOnHover": true,
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "lockStatus"
+            },
+            {
+                "enabled": true,
+                "id": "audio"
+            },
+            {
+                "enabled": false,
+                "id": "microphone"
+            },
+            {
+                "enabled": false,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": false,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": true,
+                "id": "battery"
+            }
+        ],
+        "tray": {
+            "background": false,
+            "compact": true,
+            "recolour": true
+        },
+        "workspaces": {
+            "activeIndicator": true,
+            "activeTrail": false,
+            "occupiedBg": false,
+            "perMonitor": true,
+            "showUnoccupied": false,
+            "showWindows": false,
+            "showWindowsOnSpecialWorkspaces": false,
+            "shown": 9
+        }
+    },
+    "border": {
+        "thickness": 4
+    },
+    "dashboard": {
+        "dragThreshold": 50,
+        "showClockSeconds": true
+    },
+    "general": {
+        "apps": {
+            "audio": [
+                "sung"
+            ],
+            "terminal": [
+                "kitty"
+            ]
+        },
+        "logo": "/etc/xdg/quickshell/caelestia/assets/logo.svg"
+    },
+    "launcher": {
+        "enabled": true,
+        "showOnHover": false,
+        "useFuzzy": {
+            "actions": true,
+            "apps": true,
+            "schemes": true,
+            "variants": true,
+            "wallpapers": true
+        }
+    },
+    "notifs": {
+        "openExpanded": false
+    },
+    "paths": {
+        "lockNoNotifsPic": "root:/assets/dino.png",
+        "mediaGif": "root:/assets/bongocat.gif",
+        "noNotifsPic": "root:/assets/dino.png",
+        "sessionGif": "root:/assets/kurukuru.gif"
+    },
+    "services": {
+        "clockFormat": "TwelveHour",
+        "dataUnits": "Decimal",
+        "defaultPlayer": "Mozilla zen",
+        "smartScheme": true,
+        "visualiserBars": 64,
+        "weatherUnits": "Celsius"
+    },
+    "utilities": {
+        "enabled": true,
+        "quickToggles": [
+            {
+                "enabled": true,
+                "id": "wifi"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": true,
+                "id": "mic"
+            },
+            {
+                "enabled": true,
+                "id": "settings"
+            },
+            {
+                "enabled": true,
+                "id": "gameMode"
+            },
+            {
+                "enabled": true,
+                "id": "dnd"
+            },
+            {
+                "enabled": true,
+                "id": "vpn"
+            }
+        ],
+        "toasts": {
+            "nowPlaying": false
+        }
+    }
+}

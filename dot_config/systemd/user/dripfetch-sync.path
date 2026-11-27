@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caelestia palette for Dripfetch
+
+[Path]
+PathChanged=%h/.local/state/caelestia/scheme.json
+Unit=dripfetch-sync.service
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,7 @@
+# editor / OS junk
+*.swp
+*~
+.DS_Store
+
+# QML tooling
+.qmlls.ini

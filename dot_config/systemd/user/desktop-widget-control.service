@@ -1,0 +1,13 @@
+
+[Unit]
+Description=Desktop Widget Control
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/quickshell -n -p %h/Downloads/desktop-widget-control
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

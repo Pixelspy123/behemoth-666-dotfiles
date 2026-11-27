@@ -1,0 +1,97 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+
+{
+  "terminal": {
+    "font_family": "JetBrains Mono",
+    "font_size": 14,
+  },
+  "icon_theme": "Material Icon Theme",
+  "disable_ai": false,
+  "ui_font_size": 16,
+  "buffer_font_size": 15,
+  "theme": {
+    "mode": "system",
+    "light": "Caelestia",
+    "dark": "Caelestia",
+  },
+
+  "buffer_font_family": "JetBrains Mono",
+  "multi_cursor_modifier": "cmd_or_ctrl",
+  "relative_line_numbers": "enabled",
+  "soft_wrap": "editor_width",
+  "format_on_save": "on",
+  "show_whitespaces": "selection",
+  "indent_guides": {
+    "enabled": true,
+  },
+  "languages": {
+    "C": {
+      "tab_size": 4,
+    },
+    "C++": {
+      "tab_size": 4,
+    },
+    "Java": {
+      "tab_size": 4,
+    },
+    "Python": {
+      "tab_size": 4,
+      "preferred_line_length": 88,
+      "code_actions_on_format": {
+        "source.organizeImports.ruff": true,
+      },
+      "formatter": {
+        "language_server": {
+          "name": "ruff",
+        },
+      },
+    },
+    "Nix": {
+      "language_servers": ["nixd", "!nil"],
+    },
+    "QML": {
+      "formatter": {
+        "external": {
+          "command": "sh",
+          "arguments": [
+            "-c",
+            "tmp=$(mktemp --suffix .qml); cat > $tmp; qmlformat $tmp",
+          ],
+        },
+      },
+    },
+  },
+  "lsp": {
+    "basedpyright": {
+      "settings": {
+        "basedpyright": {
+          "analysis": {
+            "diagnosticMode": "workspace",
+          },
+        },
+      },
+    },
+    "nixd": {
+      "settings": {
+        "nixpkgs": {
+          "expr": "import (builtins.getFlake (builtins.toString ./.)).inputs.nixpkgs {}",
+        },
+        "formatting": {
+          "command": ["alejandra"],
+        },
+      },
+    },
+    "qml": {
+      "binary": {
+        "arguments": ["-E"],
+      },
+    },
+  },
+}

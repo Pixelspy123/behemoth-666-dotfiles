@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caelestia palette for Cava color changes
+
+[Path]
+PathModified=%h/.config/hypr/scheme/current.lua
+Unit=cava-caelestia-sync.service
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,23 @@
+.theme-dark {
+    --background-primary: #{{ surface.hex }};
+    --background-primary-alt: #{{ surfaceContainer.hex }};
+    --background-secondary: #{{ background.hex }};
+    --background-secondary-alt: #{{ surface.hex }};
+
+    --text-normal: #{{ onSurface.hex }};
+    --text-muted: #{{ secondary.hex }};
+    --text-faint: #{{ outline.hex }};
+
+    --interactive-accent: #{{ primary.hex }};
+    --interactive-accent-hover: #{{ secondary.hex }};
+
+    --text-accent: #{{ primary.hex }};
+    --text-accent-hover: #{{ secondary.hex }};
+
+    --background-modifier-border: #{{ outline.hex }};
+    --background-modifier-hover: #{{ surfaceContainer.hex }};
+    --background-modifier-active-hover: #{{ surfaceContainer.hex }};
+
+    --tag-background: #{{ surfaceContainer.hex }};
+    --tag-color: #{{ primary.hex }};
+}

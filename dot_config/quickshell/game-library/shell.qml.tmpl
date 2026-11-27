@@ -1,0 +1,802 @@
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Caelestia.Images
+
+FloatingWindow {
+    id: root
+
+    title: "Caelestia Game Library"
+    width: 1550
+    height: 900
+    visible: true
+    color: "transparent"
+
+
+    // Live Caelestia palette and appearance settings.
+    property var schemeData: ({})
+    property var appearanceData: ({})
+    property string wallpaperPath: ""
+    readonly property real wallpaperLuminance: wallpaperAnalyser.luminance
+
+    FileView {
+        path: "{{ .chezmoi.homeDir }}/.local/state/caelestia/wallpaper/path.txt"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: root.wallpaperPath = text().trim()
+    }
+
+    ImageAnalyser {
+        id: wallpaperAnalyser
+        source: root.wallpaperPath
+        rescaleSize: 64
+    }
+
+    function tokenColour(name, fallback) {
+        const value = root.schemeData?.colours?.[name]
+        return value ? "#" + String(value).replace("#", "") : fallback
+    }
+
+    function layerColour(name, layer, fallback) {
+        const c = Qt.color(root.tokenColour(name, fallback))
+        const transparency = root.appearanceData?.transparency ?? {}
+
+        if (!(transparency.enabled ?? false))
+            return c
+
+        const light = root.schemeData?.mode === "light"
+        const baseSetting = Number(transparency.base ?? 0.2)
+        const base = Math.max(0, Math.min(1, baseSetting - (light ? 0.1 : 0)))
+
+        if (layer === 0)
+            return Qt.alpha(c, base)
+
+        const layerAlpha = Math.max(0, Math.min(1, Number(transparency.layers ?? 0.25)))
+        const luminance = Math.sqrt(
+            0.299 * (c.r ** 2) +
+            0.587 * (c.g ** 2) +
+            0.114 * (c.b ** 2)
+        )
+
+        // Fallback: Caelestia wallpaper luminance is not exposed
+        // directly to this separate Quickshell process.
+        const wallLuminance = root.wallpaperLuminance
+
+        const offset = (!light || layer === 1 ? 1 : -layer / 2)
+            * (light ? 0.2 : 0.3)
+            * (1 - base)
+            * (1 + wallLuminance * (light ? (layer === 1 ? 3 : 1) : 2.5))
+
+        if (luminance < 0.0001)
+            return Qt.rgba(c.r, c.g, c.b, layerAlpha)
+
+        const scale = (luminance + offset) / luminance
+
+        return Qt.rgba(
+            Math.max(0, Math.min(1, c.r * scale)),
+            Math.max(0, Math.min(1, c.g * scale)),
+            Math.max(0, Math.min(1, c.b * scale)),
+            layerAlpha
+        )
+    }
+
+    readonly property color bg: layerColour("background", 0, "#0b0e14")
+    readonly property color surface1: layerColour("surface", 1, "#101722")
+    readonly property color surface2: layerColour("surfaceContainerLow", 2, "#192433")
+    readonly property color surface3: layerColour("surfaceContainer", 3, "#202e40")
+    readonly property color surface4: layerColour("surfaceContainerHigh", 4, "#263548")
+    readonly property color primaryContainer: layerColour("primaryContainer", 1, "#19374b")
+
+    readonly property color textPrimary: Qt.color(tokenColour("onSurface", "#e5f0ff"))
+    readonly property color textVariant: Qt.color(tokenColour("onSurfaceVariant", "#a6c5e2"))
+    readonly property color textMuted: Qt.color(tokenColour("outline", "#7891aa"))
+    readonly property color outline: Qt.color(tokenColour("outlineVariant", "#263548"))
+    readonly property color primary: Qt.color(tokenColour("primary", "#65c8ff"))
+    readonly property color onPrimaryContainer: Qt.color(tokenColour("onPrimaryContainer", "#81d3ff"))
+    readonly property color onPrimary: Qt.color(tokenColour("onPrimary", "#ffffff"))
+    readonly property color tertiary: Qt.color(tokenColour("tertiary", "#b69aff"))
+
+    FileView {
+        path: "{{ .chezmoi.homeDir }}/.local/state/caelestia/scheme.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                root.schemeData = JSON.parse(text())
+            } catch (error) {
+                console.warn("Could not read Caelestia palette:", error)
+            }
+        }
+    }
+
+    FileView {
+        path: "{{ .chezmoi.homeDir }}/.config/caelestia/shell.json"
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const data = JSON.parse(text())
+                root.appearanceData = data.appearance || data
+            } catch (error) {
+                console.warn("Could not read Caelestia appearance settings:", error)
+            }
+        }
+    }
+
+    property var games: []
+    property var selectedGame: null
+    property string sourceFilter: "All"
+    property string searchText: ""
+
+    readonly property var visibleGames: games.filter(function(game) {
+        let sourceMatch = sourceFilter === "All"
+            || game.source === sourceFilter
+
+        let searchMatch = game.name.toLowerCase()
+            .includes(searchText.toLowerCase())
+
+        return sourceMatch && searchMatch
+    })
+
+    function refreshGames() {
+        scanner.running = false
+        scanner.running = true
+    }
+
+    function launchGame(game) {
+    if (!game)
+        return
+
+    if (game.source === "Steam") {
+        launcher.command = [
+            "steam", "-applaunch", String(game.launchId)
+        ]
+    } else if (game.source === "Lutris") {
+        launcher.command = [
+            "lutris",
+            "lutris:rungameid/" + String(game.launchId)
+        ]
+    } else if (game.source === "Sober") {
+        launcher.command = [
+            "flatpak", "run", String(game.launchId)
+        ]
+    }
+
+    launcher.startDetached()
+}
+
+    Process {
+        id: scanner
+
+        command: [
+            "python3",
+            "{{ .chezmoi.homeDir }}/.config/quickshell/game-library/scan-games.py"
+        ]
+
+        running: true
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                reader.running = false
+                reader.running = true
+            }
+        }
+    }
+
+    Process {
+        id: reader
+
+        command: [
+            "cat",
+            "{{ .chezmoi.homeDir }}/.cache/caelestia-game-library/games.json"
+        ]
+
+        stdout: StdioCollector {
+            id: gameOutput
+
+            onStreamFinished: {
+                try {
+                    root.games = JSON.parse(gameOutput.text)
+
+                    let previous = root.selectedGame
+                    let matching = previous
+                        ? root.games.find(game =>
+                            game.id === previous.id
+                            && game.source === previous.source)
+                        : null
+
+                    root.selectedGame = matching
+                        || (root.games.length > 0 ? root.games[0] : null)
+
+                } catch (error) {
+                    console.warn("Game library JSON error:", error)
+                }
+            }
+        }
+    }
+
+    Process {
+        id: launcher
+    }
+
+    Process {
+        id: coverPicker
+
+        command: [
+            "zenity",
+            "--file-selection",
+            "--title=Choose game cover art",
+            "--file-filter=Image files | *.jpg *.jpeg *.png *.webp"
+        ]
+
+        stdout: StdioCollector {
+            id: coverSelection
+
+            onStreamFinished: {
+                let path = coverSelection.text.trim()
+
+                if (path.length > 0 && root.selectedGame) {
+                    coverManager.command = [
+                        "python3",
+                        "{{ .chezmoi.homeDir }}/.config/quickshell/game-library/cover-manager.py",
+                        "set",
+                        root.selectedGame.source,
+                        String(root.selectedGame.id),
+                        path
+                    ]
+                    coverManager.running = true
+                }
+            }
+        }
+    }
+
+    Process {
+        id: coverManager
+
+        stdout: StdioCollector {
+            onStreamFinished: root.refreshGames()
+        }
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        color: root.bg
+    }
+
+    // Header
+    Rectangle {
+        id: header
+
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+        }
+
+        height: 100
+        color: root.surface1
+
+        Row {
+            anchors {
+                fill: parent
+                leftMargin: 36
+                rightMargin: 36
+            }
+
+            spacing: 18
+
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 5
+
+                Text {
+                    text: "GAME LIBRARY"
+                    color: root.textPrimary
+                    font.pixelSize: 25
+                    font.bold: true
+                    font.family: "JetBrains Mono"
+                }
+
+                Text {
+                    text: "YOUR COLLECTION  /  STEAM + LUTRIS"
+                    color: root.textMuted
+                    font.pixelSize: 10
+                    font.family: "JetBrains Mono"
+                    font.letterSpacing: 2
+                }
+            }
+
+            Item {
+                width: 20
+                height: 1
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 230
+                height: 42
+                radius: 10
+                color: root.surface2
+                border.color: root.outline
+
+                Text {
+    font.family: "JetBrains Mono"
+                    anchors {
+                        left: parent.left
+                        leftMargin: 14
+                        verticalCenter: parent.verticalCenter
+                    }
+
+                    text: "⌕"
+                    color: root.primary
+                    font.pixelSize: 22
+                }
+
+                TextInput {
+                    anchors {
+                        left: parent.left
+                        leftMargin: 42
+                        right: parent.right
+                        rightMargin: 10
+                        verticalCenter: parent.verticalCenter
+                    }
+
+                    color: root.textPrimary
+                    font.pixelSize: 13
+                    font.family: "JetBrains Mono"
+                    clip: true
+                    focus: false
+
+                    onTextChanged: root.searchText = text
+
+                    Text {
+    font.family: "JetBrains Mono"
+                        anchors.fill: parent
+                        text: "Search games..."
+                        color: root.textMuted
+                        visible: parent.text.length === 0
+                        verticalAlignment: Text.AlignVCenter
+                        font.pixelSize: 12
+                    }
+                }
+            }
+
+            Item {
+                Layout.fillWidth: true
+                height: 1
+            }
+
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 110
+                height: 38
+                radius: 9
+                color: root.primaryContainer
+                border.color: root.primary
+
+                Text {
+                    anchors.centerIn: parent
+                    text: "↻  REFRESH"
+                    color: root.primary
+                    font.pixelSize: 10
+                    font.family: "JetBrains Mono"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.refreshGames()
+                }
+            }
+        }
+    }
+
+    // Main content
+    Rectangle {
+        anchors {
+            top: header.bottom
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+
+        color: "transparent"
+
+        // Library area
+        Item {
+            id: library
+
+            anchors {
+                left: parent.left
+                top: parent.top
+                bottom: parent.bottom
+                right: details.left
+            }
+
+            anchors.rightMargin: 20
+
+            // Filters
+            Row {
+                id: filters
+
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    leftMargin: 36
+                    topMargin: 28
+                }
+
+                spacing: 10
+
+                Repeater {
+                    model: ["All", "Steam", "Lutris"]
+
+                    delegate: Rectangle {
+                        required property string modelData
+
+                        width: modelData === "All" ? 65 : 90
+                        height: 34
+                        radius: 8
+
+                        color: root.sourceFilter === modelData
+                            ? root.primaryContainer : root.surface2
+
+                        border.color: root.sourceFilter === modelData
+                            ? root.primary : "#253345"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: modelData
+                            color: root.sourceFilter === modelData
+                                ? root.onPrimaryContainer : root.textVariant
+                            font.pixelSize: 12
+                            font.family: "JetBrains Mono"
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.sourceFilter = modelData
+                        }
+                    }
+                }
+            }
+
+            Text {
+                anchors {
+                    top: filters.bottom
+                    left: filters.left
+                    topMargin: 25
+                }
+
+                text: "YOUR GAMES  /  " + root.visibleGames.length
+                color: root.textMuted
+                font.pixelSize: 11
+                font.family: "JetBrains Mono"
+                font.letterSpacing: 1
+            }
+
+            GridView {
+                id: gameGrid
+
+                anchors {
+                    top: filters.bottom
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                    topMargin: 65
+                    leftMargin: 36
+                    rightMargin: 25
+                    bottomMargin: 30
+                }
+
+                clip: true
+                cellWidth: 165
+                cellHeight: 255
+                model: root.visibleGames
+
+                ScrollBar.vertical: ScrollBar {
+                    active: true
+                }
+
+                delegate: Item {
+                    required property var modelData
+
+                    width: 155
+                    height: 245
+
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 10
+                        color: root.selectedGame
+                            && root.selectedGame.id === modelData.id
+                            && root.selectedGame.source === modelData.source
+                            ? root.surface4 : root.surface2
+
+                        border.width: root.selectedGame
+                            && root.selectedGame.id === modelData.id
+                            && root.selectedGame.source === modelData.source
+                            ? 2 : 1
+
+                        border.color: root.selectedGame
+                            && root.selectedGame.id === modelData.id
+                            && root.selectedGame.source === modelData.source
+                            ? root.primary : root.outline
+
+                        Column {
+                            anchors {
+                                fill: parent
+                                margins: 7
+                            }
+
+                            spacing: 7
+
+                            Rectangle {
+                                width: parent.width
+                                height: 183
+                                radius: 7
+                                clip: true
+                                color: root.surface3
+
+                                Image {
+                                    id: cardCoverImage
+                                    anchors.fill: parent
+
+                                    source: {
+                                        let cover = modelData.cover || ""
+
+                                        if (!cover)
+                                            return ""
+
+                                        return cover.indexOf("http") === 0
+                                            ? cover : "file://" + cover
+                                    }
+
+                                    fillMode: Image.PreserveAspectCrop
+                                    asynchronous: true
+                                    cache: true
+                                }
+
+                                Text {
+    font.family: "JetBrains Mono"
+                                    anchors.centerIn: parent
+                                    text: modelData.name
+                                        .split(" ")
+                                        .map(word => word[0])
+                                        .join("")
+                                        .substring(0, 3)
+                                        .toUpperCase()
+
+                                    color: root.primary
+                                    font.pixelSize: 30
+                                    font.bold: true
+                                    visible: cardCoverImage.status !== Image.Ready
+                                }
+                            }
+
+                            Text {
+                                width: parent.width
+                                text: modelData.name
+                                color: root.textPrimary
+                                font.pixelSize: 11
+                                font.family: "JetBrains Mono"
+                                elide: Text.ElideRight
+                            }
+
+                            Text {
+                                text: modelData.source.toUpperCase()
+                                color: modelData.source === "Steam"
+                                    ? root.primary : root.tertiary
+                                font.pixelSize: 9
+                                font.family: "JetBrains Mono"
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.selectedGame = modelData
+                        }
+                    }
+                }
+            }
+        }
+
+        // Details panel
+        Rectangle {
+            id: details
+
+            width: 340
+
+            anchors {
+                top: parent.top
+                right: parent.right
+                bottom: parent.bottom
+            }
+
+            color: root.surface1
+            border.color: root.outline
+
+            Column {
+                anchors {
+                    fill: parent
+                    margins: 22
+                }
+
+                spacing: 17
+
+                Text {
+                    text: "GAME DETAILS"
+                    color: root.textMuted
+                    font.pixelSize: 11
+                    font.family: "JetBrains Mono"
+                    font.letterSpacing: 2
+                }
+
+                Rectangle {
+                    width: 210
+                    height: 280
+                    radius: 10
+                    color: root.surface3
+                    clip: true
+                    anchors.horizontalCenter: parent.horizontalCenter
+
+                    Image {
+                        id: detailCoverImage
+                        anchors.fill: parent
+
+                        source: {
+                            if (!root.selectedGame
+                                || !root.selectedGame.cover)
+                                return ""
+
+                            let cover = root.selectedGame.cover
+
+                            return cover.indexOf("http") === 0
+                                ? cover : "file://" + cover
+                        }
+
+                        fillMode: Image.PreserveAspectCrop
+                        asynchronous: true
+                    }
+
+                    Text {
+    font.family: "JetBrains Mono"
+                        anchors.centerIn: parent
+                        text: root.selectedGame
+                            ? root.selectedGame.name : "SELECT A GAME"
+                        color: root.textVariant
+                        font.pixelSize: 16
+                        font.bold: true
+                        wrapMode: Text.Wrap
+                        width: parent.width - 25
+                        horizontalAlignment: Text.AlignHCenter
+                        visible: detailCoverImage.status !== Image.Ready
+                    }
+                }
+
+                Text {
+                    width: parent.width
+                    text: root.selectedGame
+                        ? root.selectedGame.name : "No game selected"
+
+                    color: root.textPrimary
+                    font.pixelSize: 18
+                    font.bold: true
+                    font.family: "JetBrains Mono"
+                    wrapMode: Text.Wrap
+                }
+
+                Text {
+                    text: root.selectedGame
+                        ? "SOURCE  /  " + root.selectedGame.source.toUpperCase()
+                        : "SOURCE  /  —"
+
+                    color: root.primary
+                    font.pixelSize: 11
+                    font.family: "JetBrains Mono"
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 8
+
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 40
+                        radius: 8
+                        color: root.primaryContainer
+                        border.color: root.primary
+                        opacity: root.selectedGame ? 1 : 0.4
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "CHANGE COVER"
+                            color: root.onPrimaryContainer
+                            font.pixelSize: 10
+                            font.family: "JetBrains Mono"
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.selectedGame !== null
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                coverPicker.running = true
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        width: (parent.width - 8) / 2
+                        height: 40
+                        radius: 8
+                        color: root.surface2
+                        border.color: root.outline
+                        opacity: root.selectedGame ? 1 : 0.4
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "RESET COVER"
+                            color: root.textVariant
+                            font.pixelSize: 10
+                            font.family: "JetBrains Mono"
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: root.selectedGame !== null
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                coverManager.command = [
+                                    "python3",
+                                    "{{ .chezmoi.homeDir }}/.config/quickshell/game-library/cover-manager.py",
+                                    "reset",
+                                    root.selectedGame.source,
+                                    String(root.selectedGame.id)
+                                ]
+                                coverManager.running = true
+                            }
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width
+                    height: 48
+                    radius: 9
+                    color: root.selectedGame ? root.primaryContainer : root.surface2
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "▶    PLAY GAME"
+                        color: root.onPrimary
+                        font.pixelSize: 13
+                        font.bold: true
+                        font.family: "JetBrains Mono"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        enabled: root.selectedGame !== null
+
+                        onClicked: root.launchGame(root.selectedGame)
+                    }
+                }
+
+                Text {
+    font.family: "JetBrains Mono"
+                    width: parent.width
+                    text: "Games are launched through their original launcher."
+                    color: root.textMuted
+                    font.pixelSize: 10
+                    wrapMode: Text.Wrap
+                }
+            }
+        }
+    }
+}

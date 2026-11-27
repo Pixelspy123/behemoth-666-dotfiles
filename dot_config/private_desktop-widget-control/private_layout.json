@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "theme": "moss",
+  "look": "std",
+  "language": "auto",
+  "cell": 44,
+  "onboarded": true,
+  "widgets": [
+    {
+      "id": "clock-led-1",
+      "type": "clock-led",
+      "size": "W",
+      "x": 16,
+      "y": 1,
+      "screen": "",
+      "locked": false,
+      "cfg": {
+        "design": "ring",
+        "ringOf": "seconds",
+        "format": "12",
+        "seconds": false,
+        "date": "short",
+        "color": "text"
+      },
+      "st": {
+        "family": "auto",
+        "background": false,
+        "bgOpacity": 0,
+        "radius": 0,
+        "padding": 20,
+        "shadow": false,
+        "border": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec env -u DISPLAY /usr/bin/spotify --ozone-platform=wayland "$@"

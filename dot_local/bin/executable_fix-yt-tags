@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+
+import re
+import sys
+from pathlib import Path
+from mutagen.id3 import ID3, TIT2, TPE1, ID3NoHeaderError
+
+FOLDER = Path("/mnt/movies/songs/YT playlist")
+
+# Things commonly appended to YouTube titles
+JUNK = re.compile(
+    r"""
+    \s*
+    (
+        \(?\s*(?:official\s+)?(?:lyric|lyrics)\s+video\s*\)?
+      | \(?\s*official\s*\)?
+      |         \(?\s*(?:official\s+)?(?:music\s+)?video\s*\)?
+      | \(?\s*(?:official\s+)?audio\s*\)?
+      | \(?\s*lyrics?\s*\)?
+      | \[?\s*(?:official\s+)?(?:music\s+)?video\s*\]?
+      | \[?\s*(?:official\s+)?audio\s*\]?
+      | \[?\s*lyrics?\s*\]?
+      | \[?\s*HD\s*\]?
+    )
+    \s*
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+
+
+def clean_title(title):
+    # Remove repeated YouTube junk from the end
+    old = None
+    while old != title:
+        old = title
+        title = JUNK.sub("", title)
+
+    return title.strip(" -_")
+
+
+def get_tags(filename):
+    stem = filename.stem
+
+    # Only split on the first " - "
+    if " - " not in stem:
+        return None
+
+    artist, title = stem.split(" - ", 1)
+
+    artist = artist.strip()
+    title = clean_title(title)
+
+    if not artist or not title:
+        return None
+
+    return artist, title
+
+
+def main():
+    if not FOLDER.exists():
+        print(f"Folder not found: {FOLDER}")
+        sys.exit(1)
+
+    files = sorted(FOLDER.glob("*.mp3"))
+
+    if not files:
+        print("No MP3 files found.")
+        sys.exit(1)
+
+    apply = "--apply" in sys.argv
+
+    print(f"Folder: {FOLDER}")
+    print(f"MP3 files: {len(files)}")
+    print()
+
+    changed = 0
+    skipped = 0
+
+    for path in files:
+        tags = get_tags(path)
+
+        if not tags:
+            print(f"[SKIP] {path.name}")
+            skipped += 1
+            continue
+
+        artist, title = tags
+
+        if not apply:
+            print(f"[PREVIEW] {path.name}")
+            print(f"          Artist: {artist}")
+            print(f"          Title:  {title}")
+            print()
+            changed += 1
+            continue
+
+        try:
+            try:
+                audio = ID3(path)
+            except ID3NoHeaderError:
+                audio = ID3()
+
+            audio.delall("TPE1")
+            audio.delall("TIT2")
+
+            audio.add(TPE1(encoding=3, text=artist))
+            audio.add(TIT2(encoding=3, text=title))
+
+            audio.save(path)
+
+            print(f"[OK] {path.name}")
+            print(f"     Artist: {artist}")
+            print(f"     Title:  {title}")
+
+            changed += 1
+
+        except Exception as e:
+            print(f"[ERROR] {path.name}: {e}")
+            skipped += 1
+
+    print()
+    print("================================")
+    print(f"Processed: {changed}")
+    print(f"Skipped:   {skipped}")
+
+    if not apply:
+        print()
+        print("This was ONLY a preview.")
+        print("If everything looks correct, run:")
+        print()
+        print("  fix-yt-tags --apply")
+
+
+if __name__ == "__main__":
+    main()

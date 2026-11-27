@@ -1,0 +1,7 @@
+[Unit]
+Description=Sync Dripfetch colors with Caelestia
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 0.2
+ExecStart=/usr/bin/python3 %h/.local/bin/dripfetch-sync

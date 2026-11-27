@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch Caelestia palette for cursor changes
+
+[Path]
+PathChanged=%h/.local/state/caelestia/scheme.json
+Unit=caelestia-bibata.service
+
+[Install]
+WantedBy=default.target
