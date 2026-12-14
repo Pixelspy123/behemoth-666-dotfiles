@@ -76,6 +76,15 @@ hl.on("window.title", apply_resizer_rules)
 hl.on("window.open", apply_resizer_rules)
 
 
+-- Modern Minimal UI window sounds
+hl.on("window.open", function(win)
+    hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/stereo/bell-window-system.oga")
+end)
+
+hl.on("window.close", function(win)
+    hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/cinnamon/close.oga")
+end)
+
 -- Tag shenanigans, there is no way to only detect when a window's tags change
 local lastTags = {}
 

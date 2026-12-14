@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open Terminal Here</name>
+	<submenu></submenu>
+	<unique-id>1710575157271461-1</unique-id>
+	<command>foot -D %f</command>
+	<description>Open the current directory in foot</description>
+	<range></range>
+	<patterns>*</patterns>
+	<startup-notify/>
+	<directories/>
+</action>
+<action>
+    <icon>user-trash</icon>
+    <name>Empty Trash (with sound)</name>
+    <submenu></submenu>
+    <unique-id>modern-minimal-ui-empty-trash</unique-id>
+    <command>/usr/bin/sh -c "$HOME/.local/bin/empty-trash"</command>
+    <description>Empty the Trash and play the sound</description>
+    <range></range>
+    <patterns>*</patterns>
+    <audio-files/>
+    <image-files/>
+    <other-files/>
+    <directories/>
+</action>
+</actions>

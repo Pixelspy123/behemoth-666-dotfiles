@@ -1,0 +1,46 @@
+#!/usr/bin/fish
+
+set sound_dir "$HOME/.local/share/sounds/modern-minimal-ui-sounds/stereo"
+
+switch "$argv[1]"
+    case startup logon
+        set file desktop-login.oga
+    case shutdown logoff
+        set file desktop-logout.oga
+    case error
+        set file dialog-error.oga
+    case critical
+        set file dialog-error-serious.oga
+    case warning
+        set file dialog-warning.oga
+    case information
+        set file dialog-information.oga
+    case notify
+        set file message-new-instant.oga
+    case connect
+        set file device-added.oga
+    case disconnect
+        set file device-removed.oga
+    case battery-low
+        set file battery-low.oga
+    case battery-critical
+        set file battery-caution.oga
+    case charger-on
+        set file power-plug.oga
+    case charger-off
+        set file power-unplug.oga
+    case volume
+        set file audio-volume-change.oga
+    case recycle
+        set file trash-empty.oga
+    case "*"
+        echo "Unknown sound event: $argv[1]"
+        exit 1
+end
+
+if test -f "$sound_dir/$file"
+    paplay "$sound_dir/$file" &
+else
+    echo "Sound file not found: $file"
+    exit 1
+end

@@ -1,0 +1,19 @@
+#!/usr/bin/python3
+import subprocess
+import sys
+from pathlib import Path
+
+def trash_has_items():
+    result = subprocess.run(
+        ["/usr/bin/gio", "list", "trash:///"],
+        capture_output=True, text=True
+    )
+    return bool(result.stdout.strip())
+
+had_items = trash_has_items()
+result = subprocess.run(["/usr/bin/trash-empty", *sys.argv[1:]])
+
+if result.returncode == 0 and had_items and not trash_has_items():
+    subprocess.run([str(Path.home() / ".local/bin/modern-sound"), "recycle"])
+
+sys.exit(result.returncode)

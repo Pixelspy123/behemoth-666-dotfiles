@@ -1,0 +1,13 @@
+[Unit]
+Description=Modern Minimal UI Session Sounds
+PartOf=graphical-session.target
+After=pipewire.service pipewire-pulse.service wireplumber.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/paplay %h/.local/share/sounds/modern-minimal-ui-sounds/stereo/desktop-login.oga
+ExecStop=/usr/bin/paplay %h/.local/share/sounds/modern-minimal-ui-sounds/stereo/desktop-logout.oga
+
+[Install]
+WantedBy=graphical-session.target

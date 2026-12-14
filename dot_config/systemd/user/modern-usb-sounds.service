@@ -1,0 +1,13 @@
+[Unit]
+Description=Modern Minimal UI USB Sounds
+PartOf=graphical-session.target
+After=graphical-session.target modern-sounds-session.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/bin/modern-usb-sounds.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

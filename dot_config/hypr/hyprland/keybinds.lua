@@ -89,13 +89,21 @@ for i = 1, 10 do
     create_bind(extend_keybind(vars.kbMoveWinToWsSilent, key), fn.wsaction("move_silent", "", i))
 end
 
+-- Modern Minimal UI workspace sounds
+local function workspace_sound(action)
+    return function()
+        hl.dispatch(action)
+        hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/cinnamon/switch.oga")
+    end
+end
+
 -- Go to workspace -1/+1
-create_bind(vars.kbPrevWs, hl.dsp.focus({ workspace = "-1" }), repeating_unless_mouse)
-create_bind(vars.kbNextWs, hl.dsp.focus({ workspace = "+1" }), repeating_unless_mouse)
+create_bind(vars.kbPrevWs, workspace_sound(hl.dsp.focus({ workspace = "-1" })), repeating_unless_mouse)
+create_bind(vars.kbNextWs, workspace_sound(hl.dsp.focus({ workspace = "+1" })), repeating_unless_mouse)
 
 -- Go to workspace group -1/+1
-create_bind(vars.kbPrevWsGroup, hl.dsp.focus({ workspace = "-10" }), repeating_unless_mouse)
-create_bind(vars.kbNextWsGroup, hl.dsp.focus({ workspace = "+10" }), repeating_unless_mouse)
+create_bind(vars.kbPrevWsGroup, workspace_sound(hl.dsp.focus({ workspace = "-10" })), repeating_unless_mouse)
+create_bind(vars.kbNextWsGroup, workspace_sound(hl.dsp.focus({ workspace = "+10" })), repeating_unless_mouse)
 
 -- Move window to workspace -1/+1
 create_bind(vars.kbMoveWinToWsNext, hl.dsp.window.move({ workspace = "+1" }), repeating_unless_mouse)
@@ -105,13 +113,33 @@ create_bind(vars.kbMoveWinToWsPrev, hl.dsp.window.move({ workspace = "-1" }), re
 create_bind(vars.kbMoveWinToWsSpecial, hl.dsp.window.move({ workspace = "special:special" }))
 create_bind(vars.kbMoveWinFromWsSpecial, hl.dsp.window.move({ workspace = "e+0" }))
 
+-- Modern Minimal UI action sounds
+local function play_ui_sound(name)
+    hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/cinnamon/" .. name .. ".oga")
+end
+
+local function action_sound(action, sound)
+    return function()
+        hl.dispatch(action)
+        play_ui_sound(sound)
+    end
+end
+
+local function callback_sound(callback, sound)
+    return function()
+        callback()
+        play_ui_sound(sound)
+    end
+end
+
+
 -- Window groups
 create_bind(vars.kbWindowCycleNext, hl.dsp.window.cycle_next(), repeating)
 create_bind(vars.kbWindowCyclePrev, hl.dsp.window.cycle_next({ next = false }), repeating)
 create_bind(vars.kbWindowGroupCycleNext, hl.dsp.group.next(), repeating)
 create_bind(vars.kbWindowGroupCyclePrev, hl.dsp.group.prev(), repeating)
-create_bind(vars.kbToggleGroup, hl.dsp.group.toggle())
-create_bind(vars.kbUngroup, hl.dsp.window.move({ out_of_group = true }))
+create_bind(vars.kbToggleGroup, action_sound(hl.dsp.group.toggle(), "switch"))
+create_bind(vars.kbUngroup, action_sound(hl.dsp.window.move({ out_of_group = true }), "switch"))
 create_bind(vars.kbGroupLockActive, hl.dsp.group.lock())
 
 -- Window actions
@@ -131,6 +159,7 @@ create_bind(vars.kbCenterWindow, hl.dsp.window.center())
 create_bind(vars.kbNormalizeWindow, function()
     hl.dispatch(hl.dsp.window.resize(fn.resize_by_screen(55, 70)))
     hl.dispatch(hl.dsp.window.center())
+    hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/cinnamon/unmaximize.oga")
 end)
 create_bind(vars.kbWindowPip, function()
     local a = hl.get_active_window()
@@ -146,16 +175,19 @@ create_bind(vars.kbWindowPip, function()
 end)
 create_bind(vars.kbPinWindow, hl.dsp.window.pin())
 create_bind(vars.kbWindowFullscreen, hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-create_bind(vars.kbWindowBorderedFullscreen, hl.dsp.window.fullscreen({ mode = "maximized" }))
-create_bind(vars.kbToggleWindowFloating, hl.dsp.window.float())
+create_bind(vars.kbWindowBorderedFullscreen, function()
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
+    hl.exec_cmd("paplay ~/.local/share/sounds/modern-minimal-ui-sounds/cinnamon/maximize.oga")
+end)
+create_bind(vars.kbToggleWindowFloating, action_sound(hl.dsp.window.float(), "tile"))
 create_bind(vars.kbCloseWindow, hl.dsp.window.close())
 
 -- Special workspace toggles
-create_bind(vars.kbSpecialWs, fn.toggle("specialws"))
-create_bind(vars.kbSystemMonitorWs, fn.toggle("sysmon"))
-create_bind(vars.kbMusicWs, fn.toggle("music"))
-create_bind(vars.kbCommunicationWs, fn.toggle("communication"))
-create_bind(vars.kbTodoWs, fn.toggle("todo"))
+create_bind(vars.kbSpecialWs, callback_sound(fn.toggle("specialws"), "switch"))
+create_bind(vars.kbSystemMonitorWs, callback_sound(fn.toggle("sysmon"), "switch"))
+create_bind(vars.kbMusicWs, callback_sound(fn.toggle("music"), "switch"))
+create_bind(vars.kbCommunicationWs, callback_sound(fn.toggle("communication"), "switch"))
+create_bind(vars.kbTodoWs, callback_sound(fn.toggle("todo"), "switch"))
 
 -- Apps
 create_bind(vars.kbTerminal, hl.dsp.exec_cmd(vars.terminal))
@@ -185,20 +217,20 @@ create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.global("caelestia:medi
 create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.global("caelestia:mediaStop"), locked)
 
 -- Volume
-create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), locked)
+create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle; ~/.local/bin/modern-sound volume"), locked)
 create_bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), locked)
 create_bind(
     "XF86AudioRaiseVolume",
     hl.dsp.exec_cmd(
         "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume -l " ..
-        (vars.volumeMax / 100) .. " @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%+"
+        (vars.volumeMax / 100) .. " @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%+; ~/.local/bin/modern-sound volume"
     ),
     locked_repeating
 )
 create_bind(
     "XF86AudioLowerVolume",
     hl.dsp.exec_cmd(
-        "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%-"
+        "wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. vars.volumeStep .. "%-; ~/.local/bin/modern-sound volume"
     ),
     locked_repeating
 )

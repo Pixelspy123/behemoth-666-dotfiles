@@ -168,3 +168,38 @@ git diff --check
 ## License
 
 Personal configuration repository. Individual projects and bundled assets may retain their own licenses. Check their respective upstream licenses before redistribution.
+
+## Modern Minimal UI Sounds
+
+The desktop uses [Modern Minimal UI Sounds](https://github.com/cadecomposer/modern-minimal-ui-sounds)
+for system and window audio feedback.
+
+### Dependency
+
+Install the sound pack into:
+
+`~/.local/share/sounds/modern-minimal-ui-sounds`
+
+The audio files are not redistributed by this repository.
+
+### Managed components
+
+- `~/.local/bin/modern-sound` — Fish sound-event helper.
+- `~/.local/bin/modern-usb-sounds.py` — USB connect/disconnect listener.
+- `~/.local/bin/empty-trash` — Trash cleanup with sound feedback.
+- `modern-sounds-session.service` — Login/logout sounds.
+- `modern-usb-sounds.service` — USB sound listener.
+- `~/.config/Thunar/uca.xml` — Thunar Empty Trash action.
+- Hyprland `keybinds.lua` — Workspace, window, group, floating and volume sounds.
+- Hyprland `execs.lua` — Window open/close sounds.
+
+### Requirements
+
+PipeWire, `paplay`, Fish, Python 3, `udevadm`, `gio`, and `trash-empty`.
+
+Enable the services:
+
+`systemctl --user enable --now modern-sounds-session.service modern-usb-sounds.service`
+
+Caelestia notification and battery integrations and GTK sound-theme settings remain
+separate live-system configurations; they are not managed by this repository.
